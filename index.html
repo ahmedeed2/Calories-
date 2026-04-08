@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سجل السعرات المحروقة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0d0d0d;
+      --bg2:       #141414;
+      --bg3:       #1a1a1a;
+      --border:    #252525;
+      --border2:   #2e2e2e;
+      --text:      #f0f0f0;
+      --text-muted:#707070;
+      --text-dim:  #444;
+      --gold:      #f0b429;
+      --gold-dim:  #3d2e0a;
+      --gold-glow: rgba(240,180,41,0.18);
+      --red:       #e53e3e;
+      --blue:      #4299e1;
+      --green:     #48bb78;
+      --radius:    14px;
+      --radius-sm: 8px;
+    }
+
+    html { color-scheme: dark; }
+
+    body {
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .num {
+      font-family: 'Space Grotesk', 'IBM Plex Sans Arabic', sans-serif;
+    }
+
+    /* ─── HEADER ─── */
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(13,13,13,0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+    }
+    .header-inner {
+      max-width: 680px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .logo-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: var(--gold-dim);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+    }
+    .logo-text h1 { font-size: 17px; font-weight: 700; color: var(--text); line-height: 1; }
+    .logo-text p  { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+    .header-total { text-align: left; }
+    .header-total label { font-size: 11px; color: var(--text-muted); display: block; }
+    .header-total .big { font-size: 22px; font-weight: 700; color: var(--gold); font-family: 'Space Grotesk', sans-serif; }
+
+    /* ─── MAIN ─── */
+    main { max-width: 680px; margin: 0 auto; padding: 20px 16px 40px; display: flex; flex-direction: column; gap: 16px; }
+
+    /* ─── CARDS ─── */
+    .card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    /* ─── STATS ─── */
+    .stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+    }
+    .stat {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px 12px; text-align: center;
+    }
+    .stat-label {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      font-size: 12px; color: var(--text-muted); margin-bottom: 8px;
+    }
+    .stat-label .icon { font-size: 14px; }
+    .stat-value { font-size: 22px; font-weight: 700; color: var(--text); font-family: 'Space Grotesk', sans-serif; }
+    .stat-sub { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+
+    /* ─── PROGRESS ─── */
+    .progress-card { padding: 16px 18px; }
+    .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .progress-header span { font-size: 13px; color: var(--text-muted); }
+    .progress-header .pct { color: var(--gold); font-weight: 600; }
+    .progress-track { height: 6px; background: var(--bg3); border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--gold); border-radius: 99px; transition: width .5s ease; }
+    .progress-sub { font-size: 11px; color: var(--text-dim); margin-top: 8px; }
+
+    /* ─── DAY NAVIGATOR ─── */
+    .day-card {
+      border: 1px solid var(--border2);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 0 28px var(--gold-glow);
+    }
+    .day-header {
+      background: var(--gold-dim);
+      border-bottom: 1px solid var(--border2);
+      padding: 16px 18px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-btn {
+      width: 38px; height: 38px; border-radius: 10px;
+      border: 1px solid rgba(240,180,41,.2);
+      background: rgba(240,180,41,.08);
+      color: var(--gold); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; transition: background .15s;
+    }
+    .nav-btn:hover:not(:disabled) { background: rgba(240,180,41,.18); }
+    .nav-btn:disabled { opacity: .28; cursor: default; }
+    .day-info { text-align: center; }
+    .day-name { font-size: 22px; font-weight: 700; color: var(--gold); font-family: 'Space Grotesk', sans-serif; }
+    .day-sub  { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+    .day-sub span { font-weight: 700; color: var(--text); }
+
+    /* ─── ADD FORM ─── */
+    .add-section { padding: 16px 18px; border-bottom: 1px solid var(--border); }
+    .add-label { font-size: 12px; color: var(--text-muted); font-weight: 500; margin-bottom: 10px; }
+    .add-row { display: flex; gap: 8px; }
+    .add-row input {
+      flex: 1; padding: 10px 14px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border2); background: var(--bg3);
+      color: var(--text); font-size: 15px; font-family: inherit;
+      outline: none; transition: border-color .15s;
+    }
+    .add-row input:focus { border-color: var(--gold); }
+    .add-row input::placeholder { color: var(--text-dim); }
+    #inp-calories { max-width: 150px; text-align: center; font-weight: 700; font-family: 'Space Grotesk', sans-serif; }
+    #inp-calories::-webkit-inner-spin-button,
+    #inp-calories::-webkit-outer-spin-button { -webkit-appearance: none; }
+    #inp-calories { -moz-appearance: textfield; }
+    .btn-add {
+      padding: 10px 20px; border-radius: var(--radius-sm);
+      background: var(--gold); color: #111; font-weight: 700; font-size: 14px;
+      border: none; cursor: pointer; font-family: inherit; white-space: nowrap;
+      transition: background .15s, transform .08s;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .btn-add:hover { background: #f5c040; }
+    .btn-add:active { transform: scale(.97); }
+
+    /* ─── ENTRIES ─── */
+    .entries-section { padding: 14px 18px; }
+    .empty-state { text-align: center; padding: 32px 0; }
+    .empty-icon { font-size: 32px; margin-bottom: 10px; opacity: .35; }
+    .empty-text { font-size: 13px; color: var(--text-muted); }
+    .empty-sub  { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+    .entry-list { display: flex; flex-direction: column; gap: 8px; }
+    .entry-item {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--bg3); border-radius: var(--radius-sm);
+      padding: 12px 14px; transition: background .12s;
+    }
+    .entry-item:hover { background: #202020; }
+    .entry-left { display: flex; align-items: center; gap: 10px; }
+    .entry-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); flex-shrink: 0; }
+    .entry-cal  { font-size: 18px; font-weight: 700; color: var(--gold); font-family: 'Space Grotesk', sans-serif; }
+    .entry-unit { font-size: 12px; color: var(--text-muted); margin-right: 4px; }
+    .entry-note { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .btn-del {
+      width: 32px; height: 32px; border-radius: 8px;
+      border: 1px solid transparent; background: transparent;
+      color: var(--text-dim); cursor: pointer; font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .15s; opacity: 0;
+    }
+    .entry-item:hover .btn-del { opacity: 1; }
+    .btn-del:hover { background: rgba(229,62,62,.12); border-color: rgba(229,62,62,.2); color: var(--red); }
+    .day-total-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 12px; margin-top: 8px; border-top: 1px solid var(--border);
+    }
+    .day-total-label { font-size: 13px; color: var(--text-muted); }
+    .day-total-val   { font-size: 17px; font-weight: 700; color: var(--gold); font-family: 'Space Grotesk', sans-serif; }
+
+    /* ─── HISTORY ─── */
+    .history-header {
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .history-header h2 { font-size: 15px; font-weight: 700; }
+    .badge {
+      font-size: 11px; color: var(--text-muted);
+      background: var(--bg3); border-radius: 99px;
+      padding: 3px 10px;
+    }
+    .history-list { }
+    .history-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 18px; border-bottom: 1px solid var(--border);
+      transition: background .12s; cursor: default;
+    }
+    .history-row:last-child { border-bottom: none; }
+    .history-row:hover { background: var(--bg3); }
+    .history-row.active-day { cursor: pointer; }
+    .history-day { font-size: 14px; font-weight: 500; }
+    .history-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .history-cal { font-size: 16px; font-weight: 700; color: var(--gold); font-family: 'Space Grotesk', sans-serif; }
+    .history-unit { font-size: 11px; color: var(--text-muted); margin-right: 3px; }
+    .btn-expand {
+      width: 100%; padding: 12px;
+      border: none; background: transparent;
+      color: var(--gold); font-size: 13px; font-weight: 600;
+      cursor: pointer; font-family: inherit;
+      border-top: 1px solid var(--border);
+      transition: background .12s;
+    }
+    .btn-expand:hover { background: var(--bg3); }
+
+    /* ─── GRAND TOTAL FOOTER ─── */
+    .grand-total-bar {
+      background: linear-gradient(135deg, var(--gold-dim), #1a1200);
+      border: 1px solid rgba(240,180,41,.3);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .gt-label { font-size: 14px; color: var(--text-muted); }
+    .gt-label span { display: block; font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+    .gt-value { font-size: 32px; font-weight: 700; color: var(--gold); font-family: 'Space Grotesk', sans-serif; }
+    .gt-unit  { font-size: 14px; color: var(--text-muted); margin-top: 4px; text-align: left; }
+
+    @media (max-width: 480px) {
+      .stats { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .stat { padding: 12px 8px; }
+      .stat-value { font-size: 18px; }
+      .day-name { font-size: 17px; }
+      .add-row { flex-wrap: wrap; }
+      #inp-calories { max-width: 100%; }
+      .gt-value { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">🔥</div>
+      <div class="logo-text">
+        <h1>سجل السعرات</h1>
+        <p>٨ أبريل — ٢٩ مايو ٢٠٢٦</p>
+      </div>
+    </div>
+    <div class="header-total">
+      <label>المجموع الكلي</label>
+      <div class="big" id="hdr-total">0</div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-label"><span class="icon">📈</span> الإجمالي</div>
+      <div class="stat-value" id="st-total">0</div>
+      <div class="stat-sub">سعرة</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label"><span class="icon">📅</span> الأيام</div>
+      <div class="stat-value" id="st-days">0</div>
+      <div class="stat-sub" id="st-days-of">من 52</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label"><span class="icon">⚡</span> المتوسط</div>
+      <div class="stat-value" id="st-avg">—</div>
+      <div class="stat-sub">يومياً</div>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="card progress-card">
+    <div class="progress-header">
+      <span>تقدم الفترة</span>
+      <span class="pct" id="prog-pct">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="prog-fill" style="width:0%"></div>
+    </div>
+    <div class="progress-sub" id="prog-sub">0 أيام مسجلة من أصل 52 يوم</div>
+  </div>
+
+  <!-- Day Card -->
+  <div class="day-card">
+    <!-- Date header -->
+    <div class="day-header">
+      <button class="nav-btn" id="btn-prev" title="اليوم السابق">&#8250;</button>
+      <div class="day-info">
+        <div class="day-name" id="day-label">—</div>
+        <div class="day-sub">إجمالي اليوم: <span id="day-total-inline">0</span> سعرة</div>
+      </div>
+      <button class="nav-btn" id="btn-next" title="اليوم التالي">&#8249;</button>
+    </div>
+
+    <!-- Add form -->
+    <div class="add-section">
+      <div class="add-label">إضافة سعرات</div>
+      <div class="add-row">
+        <input type="number" id="inp-calories" placeholder="عدد السعرات" min="1" />
+        <input type="text" id="inp-note" placeholder="ملاحظة (اختياري)" />
+        <button class="btn-add" id="btn-add">+ أضف</button>
+      </div>
+    </div>
+
+    <!-- Entries -->
+    <div class="entries-section" id="entries-container">
+      <!-- Filled by JS -->
+    </div>
+  </div>
+
+  <!-- Grand Total Bar -->
+  <div class="grand-total-bar">
+    <div class="gt-label">
+      المجموع الكلي للفترة
+      <span>٨ أبريل — ٢٩ مايو ٢٠٢٦</span>
+    </div>
+    <div>
+      <div class="gt-value" id="gt-val">0</div>
+      <div class="gt-unit">سعرة</div>
+    </div>
+  </div>
+
+  <!-- History -->
+  <div class="card" id="history-section" style="display:none">
+    <div class="history-header">
+      <h2>سجل الأيام</h2>
+      <span class="badge" id="history-badge">0 يوم</span>
+    </div>
+    <div id="history-list"></div>
+  </div>
+
+</main>
+
+<script>
+(function() {
+  "use strict";
+
+  /* ── CONSTANTS ── */
+  const START = new Date(2026, 3, 8);  // April 8
+  const END   = new Date(2026, 4, 29); // May 29
+  const STORAGE_KEY = "calorie-tracker-v1";
+  const DAYS_TOTAL  = Math.round((END - START) / 864e5) + 1; // 52
+
+  const AR_DAYS   = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+  const AR_MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+
+  /* ── STATE ── */
+  let data = {}; // { "2026-04-08": [{cal, note, ts}, ...], ... }
+  let currentDate = clampDate(today());
+  let historyExpanded = false;
+
+  /* ── HELPERS ── */
+  function today() {
+    const d = new Date(); d.setHours(0,0,0,0); return d;
+  }
+  function clampDate(d) {
+    if (d < START) return new Date(START);
+    if (d > END)   return new Date(END);
+    return d;
+  }
+  function addDays(d, n) {
+    const r = new Date(d); r.setDate(r.getDate() + n); return r;
+  }
+  function fmtKey(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth()+1).padStart(2,'0');
+    const day = String(d.getDate()).padStart(2,'0');
+    return `${y}-${m}-${day}`;
+  }
+  function parseKey(k) {
+    const [y,m,d] = k.split('-').map(Number);
+    return new Date(y, m-1, d);
+  }
+  function fmt(n) { return n.toLocaleString('ar-EG'); }
+  function arLabel(d) {
+    return `${AR_DAYS[d.getDay()]}، ${d.getDate()} ${AR_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  }
+  function dayTotal(key) {
+    return (data[key] || []).reduce((a,e) => a + e.cal, 0);
+  }
+  function grandTotal() {
+    return Object.values(data).flat().reduce((a,e) => a + e.cal, 0);
+  }
+  function activeDays() {
+    return Object.keys(data).filter(k => (data[k]||[]).length > 0).length;
+  }
+
+  /* ── PERSISTENCE ── */
+  function load() {
+    try { data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { data = {}; }
+  }
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  /* ── RENDER ── */
+  function render() {
+    const key    = fmtKey(currentDate);
+    const entries = data[key] || [];
+    const dTotal  = dayTotal(key);
+    const gTotal  = grandTotal();
+    const active  = activeDays();
+    const pct     = Math.min(100, Math.round((active / DAYS_TOTAL) * 100));
+
+    // Header
+    document.getElementById('hdr-total').textContent = fmt(gTotal);
+
+    // Stats
+    document.getElementById('st-total').textContent = fmt(gTotal);
+    document.getElementById('st-days').textContent  = active;
+    document.getElementById('st-days-of').textContent = `من ${DAYS_TOTAL}`;
+    document.getElementById('st-avg').textContent   = active > 0 ? fmt(Math.round(gTotal / active)) : '—';
+
+    // Progress
+    document.getElementById('prog-pct').textContent  = pct + '%';
+    document.getElementById('prog-fill').style.width = pct + '%';
+    document.getElementById('prog-sub').textContent  = `${active} أيام مسجلة من أصل ${DAYS_TOTAL} يوم`;
+
+    // Day label
+    document.getElementById('day-label').textContent       = arLabel(currentDate);
+    document.getElementById('day-total-inline').textContent = fmt(dTotal);
+
+    // Nav buttons
+    document.getElementById('btn-prev').disabled = currentDate <= START;
+    document.getElementById('btn-next').disabled = currentDate >= END;
+
+    // Grand total
+    document.getElementById('gt-val').textContent = fmt(gTotal);
+
+    // Entries
+    const container = document.getElementById('entries-container');
+    if (entries.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">🔥</div>
+          <div class="empty-text">لا توجد سجلات لهذا اليوم بعد</div>
+          <div class="empty-sub">أضف سعراتك المحروقة أعلاه</div>
+        </div>`;
+    } else {
+      let html = '<div class="entry-list">';
+      entries.forEach((e, i) => {
+        html += `
+          <div class="entry-item">
+            <div class="entry-left">
+              <div class="entry-dot"></div>
+              <div>
+                <div>
+                  <span class="entry-cal">${fmt(e.cal)}</span>
+                  <span class="entry-unit">سعرة</span>
+                </div>
+                ${e.note ? `<div class="entry-note">${escHtml(e.note)}</div>` : ''}
+              </div>
+            </div>
+            <button class="btn-del" data-idx="${i}" title="حذف">✕</button>
+          </div>`;
+      });
+      html += `</div>
+        <div class="day-total-row">
+          <span class="day-total-label">مجموع اليوم</span>
+          <span class="day-total-val">${fmt(dTotal)} سعرة</span>
+        </div>`;
+      container.innerHTML = html;
+
+      container.querySelectorAll('.btn-del').forEach(btn => {
+        btn.addEventListener('click', () => deleteEntry(key, +btn.dataset.idx));
+      });
+    }
+
+    // History
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const rows = Object.entries(data)
+      .filter(([, v]) => v.length > 0)
+      .sort(([a], [b]) => b.localeCompare(a));
+
+    const section = document.getElementById('history-section');
+    if (rows.length === 0) { section.style.display = 'none'; return; }
+    section.style.display = '';
+    document.getElementById('history-badge').textContent = rows.length + ' يوم';
+
+    const shown = historyExpanded ? rows : rows.slice(0, 5);
+    let html = '';
+    shown.forEach(([k, entries]) => {
+      const d = parseKey(k);
+      const tot = entries.reduce((a,e) => a+e.cal, 0);
+      const cnt = entries.length;
+      html += `
+        <div class="history-row active-day" data-key="${k}">
+          <div>
+            <div class="history-day">${arLabel(d)}</div>
+            <div class="history-meta">${cnt} ${cnt===1?'سجل':'سجلات'}</div>
+          </div>
+          <div style="text-align:left">
+            <span class="history-cal">${fmt(tot)}</span>
+            <span class="history-unit">سعرة</span>
+          </div>
+        </div>`;
+    });
+
+    const list = document.getElementById('history-list');
+    list.innerHTML = html;
+
+    // Click row → navigate to that day
+    list.querySelectorAll('.history-row[data-key]').forEach(row => {
+      row.addEventListener('click', () => {
+        currentDate = clampDate(parseKey(row.dataset.key));
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    // Expand/collapse button
+    if (rows.length > 5) {
+      const btn = document.createElement('button');
+      btn.className = 'btn-expand';
+      btn.textContent = historyExpanded ? 'عرض أقل' : `عرض الكل (${rows.length})`;
+      btn.addEventListener('click', () => { historyExpanded = !historyExpanded; renderHistory(); });
+      list.appendChild(btn);
+    }
+  }
+
+  /* ── ACTIONS ── */
+  function addEntry() {
+    const calInput  = document.getElementById('inp-calories');
+    const noteInput = document.getElementById('inp-note');
+    const cal = parseInt(calInput.value, 10);
+    if (!calInput.value || isNaN(cal) || cal <= 0) {
+      calInput.style.borderColor = 'var(--red)';
+      setTimeout(() => calInput.style.borderColor = '', 1200);
+      calInput.focus();
+      return;
+    }
+    const key = fmtKey(currentDate);
+    if (!data[key]) data[key] = [];
+    data[key].push({ cal, note: noteInput.value.trim(), ts: Date.now() });
+    save();
+    calInput.value  = '';
+    noteInput.value = '';
+    calInput.focus();
+    render();
+  }
+
+  function deleteEntry(key, idx) {
+    if (!data[key]) return;
+    data[key].splice(idx, 1);
+    if (data[key].length === 0) delete data[key];
+    save(); render();
+  }
+
+  function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  /* ── INIT ── */
+  load();
+
+  document.getElementById('btn-prev').addEventListener('click', () => {
+    currentDate = clampDate(addDays(currentDate, -1)); render();
+  });
+  document.getElementById('btn-next').addEventListener('click', () => {
+    currentDate = clampDate(addDays(currentDate, 1)); render();
+  });
+  document.getElementById('btn-add').addEventListener('click', addEntry);
+  document.getElementById('inp-calories').addEventListener('keydown', e => { if (e.key === 'Enter') addEntry(); });
+  document.getElementById('inp-note').addEventListener('keydown',     e => { if (e.key === 'Enter') addEntry(); });
+
+  render();
+
+})();
+</script>
+</body>
+</html>
